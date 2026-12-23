@@ -7,7 +7,7 @@ class Vehicle {
   final int year;
   final int odometer;
 
-  Vehicle({
+  const Vehicle({
     this.id,
     required this.name,
     required this.brand,
@@ -16,6 +16,7 @@ class Vehicle {
     required this.odometer,
   });
 
+  // Mengubah objek kendaraan menjadi Map untuk database.
   Map<String, dynamic> toMap() {
     return {
       'id': id,
@@ -27,15 +28,17 @@ class Vehicle {
     };
   }
 
+  // Mengubah data Map dari database menjadi objek Vehicle.
   factory Vehicle.fromMap(Map<String, dynamic> map) {
     return Vehicle(
-      id: map['id'],
-      name: map['name'],
-      brand: map['brand'],
-      plateNumber: map['plateNumber'],
-      year: map['year'],
-      odometer: map['odometer'],
+      id: map['id'] == null
+          ? null
+          : (map['id'] as num).toInt(),
+      name: map['name'] as String,
+      brand: map['brand'] as String,
+      plateNumber: map['plateNumber'] as String,
+      year: (map['year'] as num).toInt(),
+      odometer: (map['odometer'] as num).toInt(),
     );
   }
 }
-
