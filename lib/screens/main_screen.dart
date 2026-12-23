@@ -1,5 +1,7 @@
+
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
+
 import '../providers/reminder_provider.dart';
 import 'home_screen.dart';
 import 'vehicle_screen.dart';
@@ -15,7 +17,21 @@ class MainScreen extends StatefulWidget {
 
 class _MainScreenState extends State<MainScreen>
     with WidgetsBindingObserver {
-  int selectedIndex = 0;
+  int _selectedIndex = 0;
+
+  final List<Widget> _pages = const [
+    HomeScreen(),
+    VehicleScreen(),
+    ServiceScreen(),
+    ReminderScreen(),
+  ];
+
+  final List<String> _titles = const [
+    'AutoCare',
+    'Motor Saya',
+    'Riwayat Servis',
+    'Pengingat',
+  ];
 
   @override
   void initState() {
@@ -29,36 +45,33 @@ class _MainScreenState extends State<MainScreen>
     super.dispose();
   }
 
-  // Muat ulang pengingat setiap aplikasi dibuka kembali dari background
+  // Memuat ulang pengingat ketika aplikasi kembali aktif.
   @override
   void didChangeAppLifecycleState(AppLifecycleState state) {
-    if (state == AppLifecycleState.resumed) {
+    if (state == AppLifecycleState.resumed && mounted) {
       context.read<ReminderProvider>().loadReminders();
     }
   }
 
-  final List<Widget> pages = const [
-    HomeScreen(),
-    VehicleScreen(),
-    ServiceScreen(),
-    ReminderScreen(),
-  ];
+  void _changePage(int index) {
+    if (index == _selectedIndex) return;
 
-  final List<String> titles = [
-    'AutoCare',
-    'Motor Saya',
-    'Riwayat Servis',
-    'Pengingat',
-  ];
+    setState(() {
+      _selectedIndex = index;
+    });
+  }
 
   @override
   Widget build(BuildContext context) {
-    final dueCount = context.watch<ReminderProvider>().dueReminders.length;
+    final dueCount =
+        context.watch<ReminderProvider>().dueReminders.length;
+
+    final badgeLabel = dueCount > 99 ? '99+' : '$dueCount';
 
     return Scaffold(
       appBar: AppBar(
         title: Text(
-          titles[selectedIndex],
+          _titles[_selectedIndex],
           style: const TextStyle(
             fontSize: 22,
             fontWeight: FontWeight.bold,
@@ -66,16 +79,12 @@ class _MainScreenState extends State<MainScreen>
         ),
       ),
       body: IndexedStack(
-        index: selectedIndex,
-        children: pages,
+        index: _selectedIndex,
+        children: _pages,
       ),
       bottomNavigationBar: NavigationBar(
-        selectedIndex: selectedIndex,
-        onDestinationSelected: (index) {
-          setState(() {
-            selectedIndex = index;
-          });
-        },
+        selectedIndex: _selectedIndex,
+        onDestinationSelected: _changePage,
         destinations: [
           const NavigationDestination(
             icon: Icon(Icons.home_outlined),
@@ -94,12 +103,12 @@ class _MainScreenState extends State<MainScreen>
           NavigationDestination(
             icon: Badge(
               isLabelVisible: dueCount > 0,
-              label: Text('$dueCount'),
+              label: Text(badgeLabel),
               child: const Icon(Icons.notifications_outlined),
             ),
             selectedIcon: Badge(
               isLabelVisible: dueCount > 0,
-              label: Text('$dueCount'),
+              label: Text(badgeLabel),
               child: const Icon(Icons.notifications),
             ),
             label: 'Pengingat',
