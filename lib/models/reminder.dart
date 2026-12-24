@@ -8,7 +8,7 @@ class Reminder {
   final String notes;
   final bool isActive;
 
-  Reminder({
+  const Reminder({
     this.id,
     required this.vehicleId,
     required this.title,
@@ -32,13 +32,13 @@ class Reminder {
 
   factory Reminder.fromMap(Map<String, dynamic> map) {
     return Reminder(
-      id: map['id'] as int?,
-      vehicleId: map['vehicleId'] as int,
+      id: (map['id'] as num?)?.toInt(),
+      vehicleId: (map['vehicleId'] as num).toInt(),
       title: map['title'] as String,
       reminderDate: map['reminderDate'] as String,
-      reminderOdometer: map['reminderOdometer'] as int,
+      reminderOdometer: (map['reminderOdometer'] as num).toInt(),
       notes: map['notes'] as String,
-      isActive: (map['isActive'] as int) == 1,
+      isActive: map['isActive'] == 1,
     );
   }
 }
