@@ -1,3 +1,4 @@
+
 class Service {
   final int? id;
   final int vehicleId;
@@ -7,7 +8,7 @@ class Service {
   final double cost;
   final String notes;
 
-  Service({
+  const Service({
     this.id,
     required this.vehicleId,
     required this.serviceType,
@@ -31,11 +32,11 @@ class Service {
 
   factory Service.fromMap(Map<String, dynamic> map) {
     return Service(
-      id: map['id'] as int?,
-      vehicleId: map['vehicleId'] as int,
+      id: (map['id'] as num?)?.toInt(),
+      vehicleId: (map['vehicleId'] as num).toInt(),
       serviceType: map['serviceType'] as String,
       serviceDate: map['serviceDate'] as String,
-      odometer: map['odometer'] as int,
+      odometer: (map['odometer'] as num).toInt(),
       cost: (map['cost'] as num).toDouble(),
       notes: map['notes'] as String,
     );
