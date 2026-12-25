@@ -1,4 +1,3 @@
-
 import 'package:flutter/material.dart';
 
 import '../models/service.dart';
@@ -12,12 +11,9 @@ class ServiceProvider extends ChangeNotifier {
   String? _error;
   double _totalCost = 0;
 
-  List<Service> get services => _services;
-
+  List<Service> get services => List.unmodifiable(_services);
   bool get isLoading => _isLoading;
-
   String? get error => _error;
-
   double get totalCost => _totalCost;
 
   Future<void> loadServices() async {
@@ -26,8 +22,11 @@ class ServiceProvider extends ChangeNotifier {
     notifyListeners();
 
     try {
-      _services = await _database.getServices();
-      _totalCost = await _database.getTotalServiceCost();
+      final services = await _database.getServices();
+      final totalCost = await _database.getTotalServiceCost();
+
+      _services = services;
+      _totalCost = totalCost;
     } catch (e) {
       _error = 'Gagal memuat riwayat servis.';
     } finally {
@@ -37,17 +36,35 @@ class ServiceProvider extends ChangeNotifier {
   }
 
   Future<void> addService(Service service) async {
-    await _database.insertService(service);
-    await loadServices();
+    try {
+      await _database.insertService(service);
+      await loadServices();
+    } catch (e) {
+      _error = 'Gagal menambahkan data servis.';
+      notifyListeners();
+      rethrow;
+    }
   }
 
   Future<void> updateService(Service service) async {
-    await _database.updateService(service);
-    await loadServices();
+    try {
+      await _database.updateService(service);
+      await loadServices();
+    } catch (e) {
+      _error = 'Gagal memperbarui data servis.';
+      notifyListeners();
+      rethrow;
+    }
   }
 
   Future<void> deleteService(int id) async {
-    await _database.deleteService(id);
-    await loadServices();
+    try {
+      await _database.deleteService(id);
+      await loadServices();
+    } catch (e) {
+      _error = 'Gagal menghapus data servis.';
+      notifyListeners();
+      rethrow;
+    }
   }
 }
