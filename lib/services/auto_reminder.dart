@@ -3,19 +3,15 @@ import 'package:intl/intl.dart';
 import '../models/reminder.dart';
 import '../models/service.dart';
 
-// Penanda agar pengingat otomatis bisa dikenali dan diganti
-// saat servis jenis yang sama dicatat lagi.
 const String autoReminderNote = 'Otomatis dari riwayat servis';
 
 class ServiceInterval {
-  final int months; // jarak waktu ke servis berikutnya
-  final int km; // jarak kilometer ke servis berikutnya (0 = tanpa km)
+  final int months;
+  final int km;
 
   const ServiceInterval(this.months, this.km);
 }
 
-// Ubah angka di sini sesuai buku manual motor kamu.
-// Jenis "Lainnya" sengaja tidak ada, jadi tidak dibuatkan pengingat.
 const Map<String, ServiceInterval> serviceIntervals = {
   'Ganti Oli': ServiceInterval(2, 2000),
   'Servis CVT': ServiceInterval(6, 8000),
@@ -31,24 +27,26 @@ DateTime _addMonths(DateTime date, int months) {
   final year = date.year + totalMonths ~/ 12;
   final month = totalMonths % 12 + 1;
 
-  // Hari terakhir di bulan tujuan (mencegah 31 Jan + 1 bulan jadi Maret)
   final lastDay = DateTime(year, month + 1, 0).day;
   final day = date.day > lastDay ? lastDay : date.day;
 
   return DateTime(year, month, day);
 }
 
-// Membuat pengingat servis berikutnya dari catatan servis.
-// Mengembalikan null jika jenis servisnya tidak punya aturan interval.
+int _nextOdometer(int currentOdometer, ServiceInterval interval) {
+  if (interval.km == 0) return 0;
+  return currentOdometer + interval.km;
+}
+
 Reminder? buildAutoReminder(Service service) {
   final interval = serviceIntervals[service.serviceType];
-  if (interval == null) return null;
+  if (interval == null || service.odometer < 0) return null;
 
   final serviceDate = DateTime.tryParse(service.serviceDate);
   if (serviceDate == null) return null;
 
   final nextDate = _addMonths(serviceDate, interval.months);
-  final nextKm = interval.km > 0 ? service.odometer + interval.km : 0;
+  final nextKm = _nextOdometer(service.odometer, interval);
 
   final parts = <String>['${interval.months} bulan'];
   if (interval.km > 0) parts.add('${interval.km} km');
