@@ -1,4 +1,3 @@
-
 import 'package:sqflite/sqflite.dart';
 import 'package:path/path.dart';
 
@@ -7,8 +6,7 @@ import '../models/service.dart';
 import '../models/reminder.dart';
 
 class DatabaseHelper {
-  static final DatabaseHelper instance =
-      DatabaseHelper._init();
+  static final DatabaseHelper instance = DatabaseHelper._init();
 
   static Database? _database;
 
@@ -19,6 +17,14 @@ class DatabaseHelper {
 
     _database = await _initDB('autocare.db');
     return _database!;
+  }
+
+  Future<void> closeDatabase() async {
+    final db = _database;
+    if (db == null) return;
+
+    await db.close();
+    _database = null;
   }
 
   Future<Database> _initDB(String fileName) async {
@@ -79,8 +85,6 @@ class DatabaseHelper {
     ''');
   }
 
-  // ================= REMINDER TABLE =================
-
   Future<void> _createReminderTable(Database db) async {
     await db.execute('''
       CREATE TABLE reminders (
@@ -98,17 +102,15 @@ class DatabaseHelper {
     ''');
   }
 
-  // ================= VEHICLE CRUD =================
+  // Vehicle CRUD
 
   Future<int> insertVehicle(Vehicle vehicle) async {
     final db = await database;
-
     return db.insert('vehicles', vehicle.toMap());
   }
 
   Future<List<Vehicle>> getVehicles() async {
     final db = await database;
-
     final result = await db.query(
       'vehicles',
       orderBy: 'id DESC',
@@ -119,7 +121,6 @@ class DatabaseHelper {
 
   Future<int> updateVehicle(Vehicle vehicle) async {
     final db = await database;
-
     return db.update(
       'vehicles',
       vehicle.toMap(),
@@ -130,7 +131,6 @@ class DatabaseHelper {
 
   Future<int> deleteVehicle(int id) async {
     final db = await database;
-
     return db.delete(
       'vehicles',
       where: 'id = ?',
@@ -138,20 +138,18 @@ class DatabaseHelper {
     );
   }
 
-  // ================= SERVICE CRUD =================
+  // Service CRUD
 
   Future<int> insertService(Service service) async {
     final db = await database;
-
     return db.insert('services', service.toMap());
   }
 
   Future<List<Service>> getServices() async {
     final db = await database;
-
     final result = await db.query(
       'services',
-      orderBy: 'serviceDate DESC',
+      orderBy: 'serviceDate DESC, id DESC',
     );
 
     return result.map((e) => Service.fromMap(e)).toList();
@@ -159,7 +157,6 @@ class DatabaseHelper {
 
   Future<int> updateService(Service service) async {
     final db = await database;
-
     return db.update(
       'services',
       service.toMap(),
@@ -170,7 +167,6 @@ class DatabaseHelper {
 
   Future<int> deleteService(int id) async {
     final db = await database;
-
     return db.delete(
       'services',
       where: 'id = ?',
@@ -180,7 +176,6 @@ class DatabaseHelper {
 
   Future<double> getTotalServiceCost() async {
     final db = await database;
-
     final result = await db.rawQuery(
       'SELECT SUM(cost) as total FROM services',
     );
@@ -188,23 +183,18 @@ class DatabaseHelper {
     return (result.first['total'] as num?)?.toDouble() ?? 0;
   }
 
-  // ================= REMINDER CRUD =================
+  // Reminder CRUD
 
   Future<int> insertReminder(Reminder reminder) async {
     final db = await database;
-
-    return db.insert(
-      'reminders',
-      reminder.toMap(),
-    );
+    return db.insert('reminders', reminder.toMap());
   }
 
   Future<List<Reminder>> getReminders() async {
     final db = await database;
-
     final result = await db.query(
       'reminders',
-      orderBy: 'reminderDate ASC',
+      orderBy: 'reminderDate ASC, id ASC',
     );
 
     return result.map((e) => Reminder.fromMap(e)).toList();
@@ -212,12 +202,11 @@ class DatabaseHelper {
 
   Future<List<Reminder>> getActiveReminders() async {
     final db = await database;
-
     final result = await db.query(
       'reminders',
       where: 'isActive = ?',
       whereArgs: [1],
-      orderBy: 'reminderDate ASC',
+      orderBy: 'reminderDate ASC, id ASC',
     );
 
     return result.map((e) => Reminder.fromMap(e)).toList();
@@ -225,7 +214,6 @@ class DatabaseHelper {
 
   Future<int> updateReminder(Reminder reminder) async {
     final db = await database;
-
     return db.update(
       'reminders',
       reminder.toMap(),
@@ -236,7 +224,6 @@ class DatabaseHelper {
 
   Future<int> deleteReminder(int id) async {
     final db = await database;
-
     return db.delete(
       'reminders',
       where: 'id = ?',
